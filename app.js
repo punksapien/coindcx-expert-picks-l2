@@ -368,208 +368,162 @@ function renderL1Screen() {
 }
 
 /* =========================================================
-   SCREEN 3: L2 EXPERT PICK DETAIL PAGE (CLEAN COINDCX NATIVE)
+   SCREEN 3: L2 EXPERT PICK DETAIL PAGE (SINGLE-SCREEN, ZERO-SCROLL)
+   Pure white surfaces, hairline dividers, 6px #f8f8f8 bands
    ========================================================= */
 function renderL2Screen() {
   const p = getPickById(state.selectedPickId);
   const isLong = p.side === "Long";
-  const activeAnn =
-    p.chartData.annotations.find((a) => a.id === state.activeAnnotationId) ||
-    p.chartData.annotations[0];
 
-  // Calculate quick profit/risk estimate in INR for collapsible estimator
-  const margin = state.estimatorMargin;
-  const estProfit = (margin * p.expectedProfitNum) / 100;
-  const rrParts = p.rrRatio.split(":").map((s) => parseFloat(s.trim()));
-  const rrMult = rrParts[1] || 2;
-  const estRisk = estProfit / rrMult;
-
-  const annotationChips = p.chartData.annotations
+  const rationaleItems = p.rationale
     .map(
-      (a) => `
-      <button class="callout-chip ${activeAnn.id === a.id ? "active" : ""}" data-select-ann="${a.id}">
-        <span class="callout-dot" style="background:${a.color}"></span>
-        ${a.label}
-      </button>
-    `
-    )
-    .join("");
-
-  const thesisItems = p.thesisBullets
-    .map(
-      (b) => `
+      (line) => `
       <li>
-        <span class="thesis-bullet"></span>
-        <span>${b}</span>
+        <span class="l2-rationale-dot"></span>
+        <span>${line}</span>
       </li>
     `
     )
     .join("");
 
   return `
-    <div class="screen">
-      <!-- Sticky L2 Top Header -->
+    <div class="l2-screen">
+      <!-- 1. Compact Header -->
       <header class="l2-topbar">
         <div class="l2-top-left">
           <button class="back-btn" data-nav="l1">${ICONS.back}</button>
-          <span class="token-icon lg" style="background:${p.iconBg}">${p.iconText}</span>
-          <div class="l2-title-group">
-            <div class="l2-title-row">
-              <span class="l2-sym">${p.symbol}</span>
-              <span class="side-pill ${isLong ? "long-solid" : "short-solid"}">${p.side} ${p.leverage}</span>
-            </div>
-            <div class="l2-sub-price">
-              LTP <strong>$${p.ltp}</strong>
-              <span style="color:${p.ltpUp ? "var(--cdx-green-dark)" : "var(--cdx-red)"};font-weight:700">${p.ltpChange}</span>
-              • ${p.market}
-            </div>
-          </div>
+          <span class="token-icon" style="background:${p.iconBg}">${p.iconText}</span>
+          <span class="l2-sym">${p.symbol}</span>
+          <span class="side-pill ${isLong ? "long" : "short"}">${p.side} ${p.leverage}</span>
         </div>
-        <div class="l2-top-actions">
-          <button class="icon-square-btn" data-share-pick="${p.id}" title="Share L2 Deep Link">${ICONS.share}</button>
-        </div>
+        <button class="back-btn" data-share-pick="${p.id}" title="Share L2 Deep Link">${ICONS.share}</button>
       </header>
 
-      <div class="screen-scroll">
-        <div class="l2-content">
-
-          <!-- 1. Existing CoinDCX Trade Levels UI + Expected Profit % + Collapsible Estimator -->
-          <section class="l2-card">
-            <div class="pick-card-top" style="margin-bottom:14px;">
-              <div>
-                <div class="l2-status-pill" style="margin-bottom:6px;">
-                  <span class="pulse"></span>
-                  ${p.statusLabel}
-                </div>
-                <div class="pick-valid">
-                  Valid till <strong>${p.validTill}</strong> • ${p.urgencyLeft}
-                </div>
-              </div>
-              <div class="profit-box">
-                <div class="pct">${p.expectedProfit}</div>
-                <div class="lbl">Expected profit</div>
-              </div>
+      <!-- 2. Existing CoinDCX Trade Levels UI -->
+      <section class="l2-band">
+        <div class="l2-setup-head">
+          <div>
+            <div class="l2-ltp-line">
+              $${p.ltp}
+              <span class="chg ${p.ltpUp ? "pos" : "neg"}">${p.ltpChange}</span>
             </div>
-
-            <div class="pick-metrics">
-              <div class="pm-col">
-                <div class="pm-label">Stop loss</div>
-                <div class="pm-val">${p.stopLoss}</div>
-              </div>
-              <div class="pm-col center">
-                <div class="pm-label">Entry range</div>
-                <div class="pm-val">${p.entryRange}</div>
-              </div>
-              <div class="pm-col right">
-                <div class="pm-label">Take profit</div>
-                <div class="pm-val">${p.takeProfit}</div>
-              </div>
-            </div>
-
-            <div class="range-track-wrap">
-              <div class="range-track">
-                <div class="range-entry-bar" style="left:${p.slider.entryStart}%;width:${p.slider.entryWidth}%"></div>
-                <span class="range-dot sl"></span>
-                <span class="range-dot tp"></span>
-                <span class="range-ltp-pin ${p.ltpUp ? "up" : ""}" style="left:${p.slider.ltpPos}%"></span>
-              </div>
-            </div>
-
-            <div class="pick-ltp" style="margin-bottom:0;">
-              LTP <strong>${p.ltp}</strong> <span class="chg ${p.ltpUp ? "pos" : "neg"}">${p.ltpChange}</span>
-            </div>
-
-            <!-- Collapsible Outcome Estimator -->
-            <div class="estimator-accordion">
-              <button class="estimator-toggle-btn ${state.estimatorOpen ? "open" : ""}" id="toggleEstimatorBtn">
-                <span>Estimate outcome (${p.leverage})</span>
-                ${ICONS.chevronDown}
-              </button>
-              <div class="estimator-body ${state.estimatorOpen ? "open" : ""}">
-                <div class="estimator-top">
-                  <span class="estimator-label">Margin amount</span>
-                  <div class="amount-pills">
-                    ${[1000, 5000, 10000, 25000]
-                      .map(
-                        (amt) =>
-                          `<button class="amt-pill ${margin === amt ? "active" : ""}" data-set-margin="${amt}">₹${amt >= 1000 ? amt / 1000 + "K" : amt}</button>`
-                      )
-                      .join("")}
-                  </div>
-                </div>
-                <div class="estimator-result">
-                  <div class="est-item">
-                    <span>Target Profit</span>
-                    <strong class="pos">+${formatINR(estProfit)}</strong>
-                  </div>
-                  <div class="est-item">
-                    <span>Max SL Risk</span>
-                    <strong class="neg">-${formatINR(estRisk)}</strong>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <!-- 2. Annotated Visual Chart -->
-          <section class="chart-card">
-            <div class="chart-card-head">
-              <span class="l2-section-title">Annotated Setup Chart</span>
-              <span class="chart-tf-pill">${p.timeframe}</span>
-            </div>
-            <div class="chart-canvas-wrap">
-              ${renderAnnotatedChart(p, activeAnn.id, false)}
-            </div>
-            <div class="chart-callout-bar">
-              ${annotationChips}
-            </div>
-            <div class="callout-explainer">
-              <strong>${activeAnn.label}:</strong> ${activeAnn.explainer}
-            </div>
-          </section>
-
-          <!-- 3. Generalized Editorial Trade Analysis ("Why This Trade Now") -->
-          <section class="l2-card">
-            <div class="l2-section-head">
-              <span class="l2-section-title">Why this trade now</span>
-              <span style="font-size:11px;color:var(--text-tertiary)">${p.publishedAt}</span>
-            </div>
-
-            <p class="analysis-lead">${p.catalyst}</p>
-
-            <ul class="thesis-list">
-              ${thesisItems}
-            </ul>
-
-            <div class="invalidation-strip">
-              <strong>Risk note:</strong> ${p.invalidation}
-            </div>
-          </section>
-
-          <!-- 4. Subtle Advisor Attribution at Bottom -->
-          <div class="advisor-byline">
-            <span>Trade by <strong>${p.advisor.name}</strong></span>
-            <span>Powered by <strong>${p.advisor.desk}</strong></span>
+            <div class="l2-valid-sub">Valid till ${p.validTill} • ${p.market}</div>
           </div>
-          <p class="l2-disclaimer">
-            Futures trading involves market risk. Review your margin and stop-loss before placing an order on the Trade Pad.
-          </p>
-
+          <div class="profit-box">
+            <div class="pct">${p.expectedProfit}</div>
+            <div class="lbl">Expected profit</div>
+          </div>
         </div>
-      </div>
 
-      <!-- Sticky Full-Width CTA to Trade Pad -->
-      <div class="l2-sticky-cta">
-        <div class="l2-cta-meta">
-          <span>Entry <strong>${p.entryRange}</strong></span>
-          <span style="color:var(--cdx-green-dark);font-weight:700">${p.expectedProfit} Expected profit</span>
+        <div class="pick-metrics" style="margin-bottom:8px;">
+          <div class="pm-col">
+            <div class="pm-label">Stop loss</div>
+            <div class="pm-val">${p.stopLoss}</div>
+          </div>
+          <div class="pm-col center">
+            <div class="pm-label">Entry range</div>
+            <div class="pm-val">${p.entryRange}</div>
+          </div>
+          <div class="pm-col right">
+            <div class="pm-label">Take profit</div>
+            <div class="pm-val">${p.takeProfit}</div>
+          </div>
         </div>
-        <button class="l2-primary-btn ${isLong ? "long" : "short"}" data-open-tradepad="${p.id}">
-          ${isLong ? `Buy / Long ${p.symbol} (${p.leverage})` : `Sell / Short ${p.symbol} (${p.leverage})`} →
+
+        <div class="range-track-wrap" style="padding:2px 2px 4px;">
+          <div class="range-track">
+            <div class="range-entry-bar" style="left:${p.slider.entryStart}%;width:${p.slider.entryWidth}%"></div>
+            <span class="range-dot sl"></span>
+            <span class="range-dot tp"></span>
+            <span class="range-ltp-pin ${p.ltpUp ? "up" : ""}" style="left:${p.slider.ltpPos}%"></span>
+          </div>
+        </div>
+
+        <div class="l2-setup-foot">
+          <button class="l2-est-link" id="openEstimatorSheetBtn">Estimate outcome ▾</button>
+          <span class="l2-meta-muted">${p.publishedAt}</span>
+        </div>
+      </section>
+
+      <div class="l2-divider-band"></div>
+
+      <!-- 3. Clean Flat Chart (Matches CoinDCX Light Surface) -->
+      <section class="l2-band" style="padding-top:10px;padding-bottom:10px;">
+        <div class="l2-chart-box">
+          ${renderAnnotatedChart(p, 162)}
+        </div>
+      </section>
+
+      <div class="l2-divider-band"></div>
+
+      <!-- 4. Concise, Coherent Trade Rationale + Subtle Advisor Name -->
+      <section class="l2-rationale-band">
+        <div class="l2-rationale-head">
+          <h2 class="l2-rationale-title">Why this trade</h2>
+          <span class="l2-byline-inline">Trade by ${p.advisor.name}</span>
+        </div>
+        <ul class="l2-rationale-list">
+          ${rationaleItems}
+        </ul>
+      </section>
+
+      <!-- 5. Flat Full-Width Primary CTA -->
+      <div class="l2-bottom-cta">
+        <button class="l2-cta-flat-btn ${isLong ? "long" : "short"}" data-open-tradepad="${p.id}">
+          ${isLong ? `Buy / Long ${p.symbol} (${p.leverage})` : `Sell / Short ${p.symbol} (${p.leverage})`}
         </button>
       </div>
     </div>
   `;
+}
+
+/* =========================================================
+   COLLAPSIBLE ESTIMATE OUTCOME SHEET (Keeps L2 Zero-Scroll)
+   ========================================================= */
+function openEstimatorSheet() {
+  const p = getPickById(state.selectedPickId);
+  const margin = state.estimatorMargin;
+  const estProfit = (margin * p.expectedProfitNum) / 100;
+  const rrParts = p.rrRatio.split(":").map((s) => parseFloat(s.trim()));
+  const estRisk = estProfit / (rrParts[1] || 2);
+
+  aboutPanel.innerHTML = `
+    <div class="sheet-head">
+      <div>
+        <div class="sheet-title">Estimate outcome</div>
+        <div style="font-size:12px;color:#777;margin-top:2px">${p.symbol} ${p.side} ${p.leverage} • ${p.expectedProfit} Expected profit</div>
+      </div>
+      <button class="sheet-close" id="closeAboutBtn">${ICONS.close}</button>
+    </div>
+
+    <div class="estimator-top" style="margin-bottom:12px;">
+      <span class="estimator-label">Select margin</span>
+      <div class="amount-pills">
+        ${[1000, 5000, 10000, 25000]
+          .map(
+            (amt) =>
+              `<button class="amt-pill ${margin === amt ? "active" : ""}" data-sheet-margin="${amt}">₹${amt >= 1000 ? amt / 1000 + "K" : amt}</button>`
+          )
+          .join("")}
+      </div>
+    </div>
+
+    <div class="estimator-result" style="margin-bottom:14px;">
+      <div class="est-item">
+        <span>Target Profit</span>
+        <strong class="pos">+${formatINR(estProfit)}</strong>
+      </div>
+      <div class="est-item">
+        <span>Max SL Risk</span>
+        <strong class="neg">-${formatINR(estRisk)}</strong>
+      </div>
+    </div>
+
+    <button class="l2-cta-flat-btn ${p.side === "Long" ? "long" : "short"}" data-sheet-tp="${p.id}">
+      Continue to Trade Pad
+    </button>
+  `;
+  aboutBackdrop.classList.add("open");
 }
 
 /* =========================================================
@@ -694,32 +648,29 @@ function openAboutSheet(pickId) {
     <div class="sheet-head">
       <div>
         <div class="sheet-title">About ${p.symbol} Trade</div>
-        <div style="font-size:11.5px;color:var(--text-secondary);margin-top:2px">
+        <div style="font-size:11.5px;color:#777;margin-top:2px">
           ${p.side} ${p.leverage} • ${p.expectedProfit} Expected profit
         </div>
       </div>
       <button class="sheet-close" id="closeAboutBtn">${ICONS.close}</button>
     </div>
 
-    <div class="chart-canvas-wrap" style="border-radius:12px;overflow:hidden;margin-bottom:12px;">
-      ${renderAnnotatedChart(p, p.chartData.annotations[0].id, true)}
+    <div class="l2-chart-box" style="margin-bottom:12px;">
+      ${renderAnnotatedChart(p, 150)}
     </div>
 
-    <p class="analysis-lead" style="margin-bottom:10px;">${p.catalyst}</p>
-
-    <ul class="thesis-list" style="margin-bottom:14px;">
-      ${p.thesisBullets
-        .slice(0, 2)
-        .map((b) => `<li><span class="thesis-bullet"></span><span>${b}</span></li>`)
+    <ul class="l2-rationale-list" style="margin-bottom:14px;">
+      ${p.rationale
+        .map((b) => `<li><span class="l2-rationale-dot"></span><span>${b}</span></li>`)
         .join("")}
     </ul>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-      <button class="l2-primary-btn" style="height:42px;font-size:13px;background:var(--cdx-blue);box-shadow:none;" data-sheet-l2="${p.id}">
-        Full L2 Analysis
+      <button class="l2-cta-flat-btn" style="height:42px;font-size:13px;background:#edf0fb;color:#4965d2;" data-sheet-l2="${p.id}">
+        Full L2 View
       </button>
-      <button class="l2-primary-btn ${isLong ? "long" : "short"}" style="height:42px;font-size:13px;box-shadow:none;" data-sheet-tp="${p.id}">
-        ${isLong ? "Buy / Long" : "Sell / Short"} →
+      <button class="l2-cta-flat-btn ${isLong ? "long" : "short"}" style="height:42px;font-size:13px;" data-sheet-tp="${p.id}">
+        ${isLong ? "Buy / Long" : "Sell / Short"}
       </button>
     </div>
 
@@ -857,9 +808,8 @@ viewport.addEventListener("click", (e) => {
     return;
   }
 
-  if (e.target.closest("#toggleEstimatorBtn")) {
-    state.estimatorOpen = !state.estimatorOpen;
-    render();
+  if (e.target.closest("#openEstimatorSheetBtn")) {
+    openEstimatorSheet();
     return;
   }
 
@@ -909,10 +859,16 @@ viewport.addEventListener("click", (e) => {
   }
 });
 
-// About Sheet interactions
+// About & Estimator Sheet interactions
 aboutBackdrop.addEventListener("click", (e) => {
   if (e.target === aboutBackdrop || e.target.closest("#closeAboutBtn")) {
     closeAboutSheet();
+    return;
+  }
+  const sheetMargin = e.target.closest("[data-sheet-margin]");
+  if (sheetMargin) {
+    state.estimatorMargin = Number(sheetMargin.dataset.sheetMargin);
+    openEstimatorSheet();
     return;
   }
   const toL2 = e.target.closest("[data-sheet-l2]");
