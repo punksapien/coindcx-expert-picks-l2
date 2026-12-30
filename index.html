@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>CoinDCX — Expert Picks L2 Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Desktop Presentation Wrapper (Mobile-Only Viewport Locked) -->
+  <div class="stage">
+    <!-- Subtle Prototype Flow Bar (Desktop side / Mobile top drawer) -->
+    <aside class="proto-controls" id="protoControls" aria-label="Prototype flow controls">
+      <div class="proto-header">
+        <div class="proto-badge">
+          <span class="proto-dot"></span>
+          CoinDCX Expert Picks • L2 Prototype
+        </div>
+        <button class="proto-collapse-btn" id="toggleProtoBtn" title="Toggle controls">Hide</button>
+      </div>
+      <div class="proto-body" id="protoBody">
+        <div class="proto-group">
+          <div class="proto-label">SIMULATE PUSH NOTIFICATION → L2 DEEP LINK</div>
+          <div class="proto-btn-row">
+            <button class="proto-btn proto-btn-primary" data-trigger-pn="btc">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              BTC Long PN
+            </button>
+            <button class="proto-btn" data-trigger-pn="nvda">NVDA Long PN</button>
+            <button class="proto-btn" data-trigger-pn="dell">DELL Short PN</button>
+          </div>
+        </div>
+        <div class="proto-group">
+          <div class="proto-label">QUICK JUMP SCREENS</div>
+          <div class="proto-btn-row">
+            <button class="proto-chip" data-nav="home">Home</button>
+            <button class="proto-chip" data-nav="l1">Expert Picks (L1)</button>
+            <button class="proto-chip" data-nav="l2" data-id="btc">BTC L2 Page</button>
+            <button class="proto-chip" data-nav="tradepad" data-id="btc">Trade Pad</button>
+          </div>
+        </div>
+        <div class="proto-group proto-row-inline">
+          <div class="proto-label" style="margin-bottom:0">L1 TOP HEADER</div>
+          <div class="proto-toggle-pill" id="headerModeToggle">
+            <button class="active" data-header-mode="banner">New Banner</button>
+            <button data-header-mode="hitrate">Old Hit Rate</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobile Phone Frame (Full-bleed on mobile devices, 393px phone frame on desktop) -->
+    <main class="phone-frame" id="phoneFrame">
+      <!-- iOS Status Bar -->
+      <div class="ios-status-bar">
+        <span class="ios-time">11:30</span>
+        <div class="ios-island"></div>
+        <div class="ios-right">
+          <svg width="15" height="11" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="0.8"/><rect x="4.5" y="5" width="3" height="7" rx="0.8"/><rect x="9" y="2.5" width="3" height="9.5" rx="0.8"/><rect x="13.5" y="0" width="3" height="12" rx="0.8"/></svg>
+          <svg width="14" height="11" viewBox="0 0 16 12" fill="currentColor"><path d="M8 9.6a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8zm0-3.4c1.9 0 3.6.7 4.9 1.9l-1.4 1.4C10.5 8.6 9.3 8.1 8 8.1s-2.5.5-3.5 1.4L3.1 8.1C4.4 6.9 6.1 6.2 8 6.2zm0-3.4c2.8 0 5.4 1.1 7.3 2.9L13.9 7.1C12.3 5.6 10.3 4.7 8 4.7S3.7 5.6 2.1 7.1L.7 5.7C2.6 3.9 5.2 2.8 8 2.8z"/></svg>
+          <span class="ios-battery">96</span>
+        </div>
+      </div>
+
+      <!-- Simulated iOS Push Notification Banner Overlay -->
+      <div class="pn-overlay" id="pnOverlay" role="alert" aria-live="polite">
+        <div class="pn-card" id="pnCard">
+          <div class="pn-app-icon">
+            <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
+              <rect width="32" height="32" rx="8" fill="#1b2654"/>
+              <path d="M10 10h6.5c3.6 0 6.5 2.7 6.5 6s-2.9 6-6.5 6H10V10z" stroke="#ffffff" stroke-width="2.6" fill="none"/>
+              <circle cx="15.5" cy="16" r="2.2" fill="#4f7cff"/>
+            </svg>
+          </div>
+          <div class="pn-content">
+            <div class="pn-top-row">
+              <span class="pn-title" id="pnTitle">CoinDCX Expert Picks</span>
+              <span class="pn-time">now</span>
+            </div>
+            <div class="pn-headline" id="pnHeadline">🚀 BTC Long 15x • +24% Est. Profit</div>
+            <div class="pn-body" id="pnBody">ETF inflows (+$412M) + 4H Bullish Hammer off $86.8K support. Tap for chart, thesis & pre-filled TP/SL.</div>
+            <div class="pn-hint">Tap notification to open L2 Trade Brief →</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Deep Link / Action Toast -->
+      <div class="app-toast" id="appToast"></div>
+
+      <!-- Screen Viewport Container -->
+      <div class="screen-viewport" id="screenViewport">
+        <!-- Screens are rendered dynamically by app.js -->
+      </div>
+
+      <!-- Revamped About Trade Bottom Sheet -->
+      <div class="sheet-backdrop" id="aboutSheetBackdrop">
+        <div class="sheet-panel" id="aboutSheetPanel">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Order Confirmation Sheet (Trade Pad) -->
+      <div class="sheet-backdrop" id="orderSheetBackdrop">
+        <div class="sheet-panel" id="orderSheetPanel">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Floating Mobile-Only Quick PN Button (visible when proto bar is hidden or on phone) -->
+      <button class="mobile-pn-fab" id="mobilePnFab" title="Simulate Push Notification">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span>Test PN</span>
+      </button>
+
+      <!-- iOS Home Indicator -->
+      <div class="ios-home-bar"><span></span></div>
+    </main>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
