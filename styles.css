@@ -2815,3 +2815,814 @@ button {
   font-size: 10px;
   letter-spacing: 0.03em;
 }
+
+
+/* =========================================================
+   MARKET PULSE SCREEN (CoinDCX Global Futures + dcxpulse UI)
+   ========================================================= */
+.mp-topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px 6px;
+  background: #ffffff;
+  flex-shrink: 0;
+}
+
+.mp-search-pill {
+  flex: 1;
+  height: 36px;
+  border-radius: 999px;
+  background: #f4f5f7;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 12px;
+  color: #8c8c8c;
+  font-size: 12.5px;
+}
+
+.mp-primary-tabs {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 4px 16px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  background: #ffffff;
+  flex-shrink: 0;
+}
+
+.mp-ptab {
+  padding: 8px 0 9px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #777777;
+  position: relative;
+}
+
+.mp-ptab.active {
+  color: #4965d2;
+  font-weight: 600;
+}
+
+.mp-ptab.active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: #4965d2;
+  border-radius: 2px;
+}
+
+.mp-vertical-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px 8px;
+  background: #ffffff;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+
+.mp-vertical-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.mp-vchip {
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #666666;
+  background: #f5f6f8;
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+
+.mp-vchip.active {
+  background: #edf0fb;
+  color: #4965d2;
+}
+
+.mp-scroll-body {
+  background: #ffffff;
+  padding-bottom: 24px;
+}
+
+.mp-section {
+  padding: 14px 16px 4px;
+}
+
+.mp-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  gap: 8px;
+}
+
+.mp-sec-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1a1a1a;
+  letter-spacing: -0.02em;
+}
+
+.mp-sec-sub {
+  font-size: 12px;
+  color: #777777;
+  margin-bottom: 10px;
+}
+
+.mp-meta-tag {
+  font-size: 11px;
+  color: #777777;
+  font-weight: 500;
+}
+
+.mp-outlook-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.mp-pill-green {
+  background: #e7f5ee;
+  color: #228750;
+}
+
+.mp-pill-red {
+  background: #fdecef;
+  color: #dd3345;
+}
+
+.mp-pill-neutral {
+  background: #f3f4f6;
+  color: #555555;
+}
+
+.mp-card {
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.mp-outlook-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.mp-outlook-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.42;
+  color: #333842;
+}
+
+.mp-region-tag {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #f2f4f7;
+  color: #555555;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.mp-stat-trio {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.mp-stat-box {
+  background: #f8f9fb;
+  border-radius: 8px;
+  padding: 8px 8px;
+}
+
+.mp-stat-lbl {
+  font-size: 10px;
+  color: #777777;
+  margin-bottom: 3px;
+}
+
+.mp-stat-val {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.mp-stat-val strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.mp-stat-val span {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #777777;
+}
+
+.pos { color: #228750 !important; }
+.neg { color: #dd3345 !important; }
+
+/* Horizontal Rails (On the radar, Expert Picks plug, Whales, Strategies) */
+.mp-hrail {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  margin: 0 -16px;
+  padding: 0 16px 4px;
+  scrollbar-width: none;
+}
+
+.mp-hrail::-webkit-scrollbar {
+  display: none;
+}
+
+.mp-radar-card {
+  width: 282px;
+  flex-shrink: 0;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+  padding: 12px;
+  cursor: pointer;
+}
+
+.mp-radar-eyebrow {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #228750;
+  margin-bottom: 8px;
+}
+
+.mp-radar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.mp-radar-id {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mp-radar-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.mp-radar-date {
+  font-size: 10.5px;
+  color: #8c8c8c;
+}
+
+.mp-radar-chg {
+  text-align: right;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #e7f5ee;
+  line-height: 1.15;
+}
+
+.mp-radar-chg.neg {
+  background: #fdecef;
+}
+
+.mp-radar-chg strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mp-radar-chg span {
+  font-size: 9.5px;
+  color: #666666;
+}
+
+.mp-radar-news-lbl {
+  font-size: 10.5px;
+  color: #8c8c8c;
+  margin-bottom: 3px;
+}
+
+.mp-radar-news {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #333842;
+  margin-bottom: 10px;
+}
+
+.mp-news-headline {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1a1a1a;
+  line-height: 1.32;
+  margin-bottom: 5px;
+}
+
+.mp-radar-stats {
+  background: #f8f9fb;
+  border-radius: 8px;
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 10.5px;
+  color: #666666;
+}
+
+.mp-rs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.mp-rs-row strong {
+  color: #1a1a1a;
+  font-weight: 600;
+}
+
+/* Expert Picks Plug Card inside Market Pulse */
+.mp-ep-card {
+  width: 268px;
+  flex-shrink: 0;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+  padding: 11px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+}
+
+.mp-ep-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.mp-ep-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.mp-ep-top strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.mp-ep-profit {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #228750;
+}
+
+.mp-ep-link {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #4965d2;
+  background: #edf0fb;
+  padding: 5px 9px;
+  border-radius: 7px;
+  white-space: nowrap;
+}
+
+/* Whales & Strategy Cards */
+.mp-whale-card {
+  width: 282px;
+  flex-shrink: 0;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.mp-whale-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.mp-whale-id {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mp-whale-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mp-whale-top strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.mp-whale-badge {
+  font-size: 9.5px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.mp-whale-badge.amber { background: #fef3c7; color: #b45309; }
+.mp-whale-badge.green { background: #e7f5ee; color: #228750; }
+.mp-whale-badge.red { background: #fdecef; color: #dd3345; }
+
+.mp-whale-time {
+  font-size: 10.5px;
+  color: #8c8c8c;
+  margin-top: 1px;
+}
+
+.mp-trade-btn {
+  padding: 6px 14px;
+  border-radius: 7px;
+  background: #4965d2;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.mp-trade-btn-sm {
+  padding: 5px 11px;
+  border-radius: 7px;
+  background: #edf0fb;
+  color: #4965d2;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.mp-whale-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.mp-whale-grid span {
+  display: block;
+  font-size: 10px;
+  color: #8c8c8c;
+  margin-bottom: 2px;
+}
+
+.mp-whale-grid strong {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+/* Segmented Mini Toggle & List Cards */
+.mp-mini-seg {
+  display: inline-flex;
+  background: #f3f4f6;
+  border-radius: 7px;
+  padding: 2px;
+}
+
+.mp-mini-seg button {
+  padding: 4px 9px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #666666;
+}
+
+.mp-mini-seg button.active {
+  background: #ffffff;
+  color: #1a1a1a;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.mp-list-card {
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+  padding: 2px 12px;
+}
+
+.mp-list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  gap: 8px;
+}
+
+.mp-list-row:last-child {
+  border-bottom: none;
+}
+
+.mp-list-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.mp-list-sym {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.mp-list-sub {
+  font-size: 11px;
+  color: #777777;
+  margin-top: 1px;
+}
+
+.mp-inline-tag {
+  font-size: 9.5px;
+  font-weight: 600;
+  padding: 1.5px 5px;
+  border-radius: 4px;
+  background: #edf0fb;
+  color: #4965d2;
+  margin-left: 4px;
+}
+
+.mp-list-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mp-list-metric {
+  text-align: right;
+}
+
+.mp-list-metric strong {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.mp-list-metric span {
+  font-size: 10px;
+  color: #8c8c8c;
+}
+
+/* Events Timeline */
+.mp-events-card {
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+  padding: 4px 12px;
+}
+
+.mp-event-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.mp-event-row:last-child {
+  border-bottom: none;
+}
+
+.mp-event-date {
+  width: 52px;
+  padding: 5px 4px;
+  border-radius: 7px;
+  background: #f5f6f8;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.mp-event-date strong {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.mp-event-date span {
+  font-size: 9.5px;
+  color: #777777;
+}
+
+.mp-event-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.mp-event-desc {
+  font-size: 11.5px;
+  color: #777777;
+  margin-top: 2px;
+}
+
+/* Spot Sectors & SIP Calculator */
+.mp-sector-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.mp-sector-card {
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 10px;
+  padding: 10px;
+  cursor: pointer;
+}
+
+.mp-sector-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.mp-sector-top strong {
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.mp-sector-top span {
+  font-weight: 700;
+}
+
+.mp-sector-mcap {
+  font-size: 10.5px;
+  color: #777777;
+  margin-bottom: 3px;
+}
+
+.mp-sector-leaders {
+  font-size: 10px;
+  font-weight: 600;
+  color: #4965d2;
+}
+
+.mp-calc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+
+.mp-calc-lbl {
+  font-size: 12px;
+  color: #666666;
+  font-weight: 500;
+}
+
+.mp-chip-group {
+  display: flex;
+  gap: 5px;
+}
+
+.mp-chip {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: #f3f4f6;
+  color: #555555;
+}
+
+.mp-chip.active {
+  background: #edf0fb;
+  color: #4965d2;
+}
+
+.mp-sip-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f8f9fb;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 10px 0;
+}
+
+.mp-sip-result span {
+  display: block;
+  font-size: 10.5px;
+  color: #777777;
+  margin-bottom: 2px;
+}
+
+.mp-sip-result strong {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.mp-full-btn {
+  width: 100%;
+  height: 40px;
+  border-radius: 8px;
+  background: #4965d2;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Options OI & Chart Caption */
+.mp-chart-caption {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: #555555;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.mp-oi-legend {
+  display: flex;
+  gap: 14px;
+  font-size: 10.5px;
+  color: #666666;
+  margin-bottom: 10px;
+}
+
+.mp-oi-legend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  margin-right: 4px;
+}
+
+.mp-oi-row {
+  display: grid;
+  grid-template-columns: 82px 1fr;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 9px;
+}
+
+.mp-oi-row:last-child {
+  margin-bottom: 0;
+}
+
+.mp-oi-strike strong {
+  display: block;
+  font-size: 12px;
+  color: #1a1a1a;
+}
+
+.mp-oi-strike span {
+  font-size: 9.5px;
+  color: #777777;
+}
+
+.mp-oi-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mp-oi-bar-put {
+  height: 6px;
+  border-radius: 3px;
+  background: #dd3345;
+}
+
+.mp-oi-bar-call {
+  height: 6px;
+  border-radius: 3px;
+  background: #2fa867;
+}

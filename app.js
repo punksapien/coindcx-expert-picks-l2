@@ -1,11 +1,12 @@
 import { EXPERT_PICKS, getPickById } from "./data.js";
 import { renderAnnotatedChart, renderTradePadMiniChart } from "./chart.js";
+import { renderMarketPulseScreen } from "./market_pulse.js";
 
 /* =========================================================
    App State & Navigation
    ========================================================= */
 const state = {
-  screen: "home", // "home" | "l1" | "l2" | "tradepad"
+  screen: "home", // "home" | "l1" | "l2" | "tradepad" | "pulse"
   selectedPickId: "btc",
   l1Filter: "All", // "All" | "Crypto" | "Global"
   estimatorMargin: 5000, // INR for collapsible estimator
@@ -14,7 +15,16 @@ const state = {
   tradePadAmount: "5000",
   pnPickId: "btc",
   pnTimer: null,
-  toastTimer: null
+  toastTimer: null,
+  // Market Pulse state
+  mpTab: "crypto_futures", // "crypto_futures" | "spot" | "options" | "global"
+  mpPerpSignalTab: "funding",
+  mpSpotCalcMode: "sip",
+  mpSipCoin: "BTC",
+  mpSipMonthly: 5000,
+  mpSipYears: 3,
+  mpOptAsset: "BTC",
+  mpOptChartMode: "term"
 };
 
 const viewport = document.getElementById("screenViewport");
@@ -61,9 +71,9 @@ function renderBottomNav(active) {
         <svg width="20" height="20" viewBox="0 0 24 24" fill="${active === "home" ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
         <span>Home</span>
       </button>
-      <button class="bnav-item" data-nav="l1">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-        <span>Invest</span>
+      <button class="bnav-item ${active === "pulse" ? "active" : ""}" data-nav="pulse">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        <span>Pulse</span>
       </button>
       <button class="bnav-item ${active === "futures" ? "active" : ""}" data-nav="tradepad" data-id="${state.selectedPickId}">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
@@ -156,7 +166,7 @@ function renderHomeScreen() {
             </div>
             <span>Markets</span>
           </button>
-          <button class="qa-item" data-nav="l1">
+          <button class="qa-item" data-nav="pulse" data-mp-tab="global">
             <div class="qa-icon">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
             </div>
@@ -327,10 +337,10 @@ function renderL1Screen() {
 
       <div class="markets-tabs">
         <span class="mtab">☆</span>
-        <span class="mtab">Spot</span>
-        <span class="mtab">Futures</span>
+        <button class="mtab" data-nav="pulse" data-mp-tab="spot">Spot</button>
+        <button class="mtab" data-nav="pulse" data-mp-tab="crypto_futures">Futures</button>
         <span class="mtab active">Expert Picks</span>
-        <span class="mtab">Web3</span>
+        <button class="mtab" data-nav="pulse" data-mp-tab="crypto_futures">Market Pulse</button>
       </div>
 
       <div class="screen-scroll">
@@ -776,6 +786,7 @@ function render() {
   else if (state.screen === "l1") viewport.innerHTML = renderL1Screen();
   else if (state.screen === "l2") viewport.innerHTML = renderL2Screen();
   else if (state.screen === "tradepad") viewport.innerHTML = renderTradePadScreen();
+  else if (state.screen === "pulse") viewport.innerHTML = renderMarketPulseScreen(state, ICONS, renderBottomNav);
 }
 
 viewport.addEventListener("click", (e) => {
@@ -840,8 +851,65 @@ viewport.addEventListener("click", (e) => {
     return;
   }
 
+  const mpTabBtn = e.target.closest("[data-mp-tab]");
+  if (mpTabBtn && !e.target.closest("[data-nav]")) {
+    state.mpTab = mpTabBtn.dataset.mpTab;
+    render();
+    return;
+  }
+
+  const mpSigBtn = e.target.closest("[data-mp-sig]");
+  if (mpSigBtn) {
+    state.mpPerpSignalTab = mpSigBtn.dataset.mpSig;
+    render();
+    return;
+  }
+
+  const mpSpotCalcBtn = e.target.closest("[data-mp-spot-calc]");
+  if (mpSpotCalcBtn) {
+    state.mpSpotCalcMode = mpSpotCalcBtn.dataset.mpSpotCalc;
+    render();
+    return;
+  }
+
+  const mpSipCoinBtn = e.target.closest("[data-mp-sip-coin]");
+  if (mpSipCoinBtn) {
+    state.mpSipCoin = mpSipCoinBtn.dataset.mpSipCoin;
+    render();
+    return;
+  }
+
+  const mpSipAmtBtn = e.target.closest("[data-mp-sip-amt]");
+  if (mpSipAmtBtn) {
+    state.mpSipMonthly = Number(mpSipAmtBtn.dataset.mpSipAmt);
+    render();
+    return;
+  }
+
+  const mpSipYrsBtn = e.target.closest("[data-mp-sip-yrs]");
+  if (mpSipYrsBtn) {
+    state.mpSipYears = Number(mpSipYrsBtn.dataset.mpSipYrs);
+    render();
+    return;
+  }
+
+  const mpOptAssetBtn = e.target.closest("[data-mp-opt-asset]");
+  if (mpOptAssetBtn) {
+    state.mpOptAsset = mpOptAssetBtn.dataset.mpOptAsset;
+    render();
+    return;
+  }
+
+  const mpOptChartBtn = e.target.closest("[data-mp-opt-chart]");
+  if (mpOptChartBtn) {
+    state.mpOptChartMode = mpOptChartBtn.dataset.mpOptChart;
+    render();
+    return;
+  }
+
   const navBtn = e.target.closest("[data-nav]");
   if (navBtn) {
+    if (navBtn.dataset.mpTab) state.mpTab = navBtn.dataset.mpTab;
     navigate(navBtn.dataset.nav, navBtn.dataset.id || null);
     return;
   }
@@ -892,8 +960,11 @@ orderBackdrop.addEventListener("click", (e) => {
   }
 });
 
-// Support URL deep-linking (e.g. ?pick=btc or ?screen=l2&pick=nvda)
+// Support URL deep-linking (e.g. ?pick=btc or ?screen=pulse&tab=options)
 const params = new URLSearchParams(window.location.search);
+if (params.get("tab")) {
+  state.mpTab = params.get("tab").toLowerCase();
+}
 if (params.get("pick")) {
   state.selectedPickId = params.get("pick").toLowerCase();
   state.screen = params.get("screen") || "l2";
