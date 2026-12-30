@@ -6,56 +6,15 @@
   <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>CoinDCX — Expert Picks L2 Prototype</title>
+  <title>CoinDCX — Expert Picks L2</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Desktop Presentation Wrapper (Mobile-Only Viewport Locked) -->
+  <!-- Mobile-Only Viewport Stage (Centered Phone Frame on Desktop, Full-Bleed on Mobile) -->
   <div class="stage">
-    <!-- Subtle Prototype Flow Bar (Desktop side / Mobile top drawer) -->
-    <aside class="proto-controls" id="protoControls" aria-label="Prototype flow controls">
-      <div class="proto-header">
-        <div class="proto-badge">
-          <span class="proto-dot"></span>
-          CoinDCX Expert Picks • L2 Prototype
-        </div>
-        <button class="proto-collapse-btn" id="toggleProtoBtn" title="Toggle controls">Hide</button>
-      </div>
-      <div class="proto-body" id="protoBody">
-        <div class="proto-group">
-          <div class="proto-label">SIMULATE PUSH NOTIFICATION → L2 DEEP LINK</div>
-          <div class="proto-btn-row">
-            <button class="proto-btn proto-btn-primary" data-trigger-pn="btc">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-              BTC Long PN
-            </button>
-            <button class="proto-btn" data-trigger-pn="nvda">NVDA Long PN</button>
-            <button class="proto-btn" data-trigger-pn="dell">DELL Short PN</button>
-          </div>
-        </div>
-        <div class="proto-group">
-          <div class="proto-label">QUICK JUMP SCREENS</div>
-          <div class="proto-btn-row">
-            <button class="proto-chip" data-nav="home">Home</button>
-            <button class="proto-chip" data-nav="l1">Expert Picks (L1)</button>
-            <button class="proto-chip" data-nav="l2" data-id="btc">BTC L2 Page</button>
-            <button class="proto-chip" data-nav="tradepad" data-id="btc">Trade Pad</button>
-          </div>
-        </div>
-        <div class="proto-group proto-row-inline">
-          <div class="proto-label" style="margin-bottom:0">L1 TOP HEADER</div>
-          <div class="proto-toggle-pill" id="headerModeToggle">
-            <button class="active" data-header-mode="banner">New Banner</button>
-            <button data-header-mode="hitrate">Old Hit Rate</button>
-          </div>
-        </div>
-      </div>
-    </aside>
-
-    <!-- Mobile Phone Frame (Full-bleed on mobile devices, 393px phone frame on desktop) -->
     <main class="phone-frame" id="phoneFrame">
       <!-- iOS Status Bar -->
       <div class="ios-status-bar">
@@ -81,11 +40,14 @@
           <div class="pn-content">
             <div class="pn-top-row">
               <span class="pn-title" id="pnTitle">CoinDCX Expert Picks</span>
-              <span class="pn-time">now</span>
+              <div class="pn-top-right">
+                <span class="pn-time">now</span>
+                <button class="pn-dismiss-btn" id="pnDismissBtn" aria-label="Dismiss notification">×</button>
+              </div>
             </div>
-            <div class="pn-headline" id="pnHeadline">🚀 BTC Long 15x • +24% Est. Profit</div>
-            <div class="pn-body" id="pnBody">ETF inflows (+$412M) + 4H Bullish Hammer off $86.8K support. Tap for chart, thesis & pre-filled TP/SL.</div>
-            <div class="pn-hint">Tap notification to open L2 Trade Brief →</div>
+            <div class="pn-headline" id="pnHeadline">🚀 BTC Long 15x • +24% Expected profit</div>
+            <div class="pn-body" id="pnBody">ETF inflows (+$412M) + 4H Bullish Hammer off $86.8K support. Tap for chart & trade levels.</div>
+            <div class="pn-hint">Tap to open L2 Trade Brief →</div>
           </div>
         </div>
       </div>
@@ -95,28 +57,18 @@
 
       <!-- Screen Viewport Container -->
       <div class="screen-viewport" id="screenViewport">
-        <!-- Screens are rendered dynamically by app.js -->
+        <!-- Rendered dynamically by app.js -->
       </div>
 
       <!-- Revamped About Trade Bottom Sheet -->
       <div class="sheet-backdrop" id="aboutSheetBackdrop">
-        <div class="sheet-panel" id="aboutSheetPanel">
-          <!-- Populated dynamically -->
-        </div>
+        <div class="sheet-panel" id="aboutSheetPanel"></div>
       </div>
 
       <!-- Order Confirmation Sheet (Trade Pad) -->
       <div class="sheet-backdrop" id="orderSheetBackdrop">
-        <div class="sheet-panel" id="orderSheetPanel">
-          <!-- Populated dynamically -->
-        </div>
+        <div class="sheet-panel" id="orderSheetPanel"></div>
       </div>
-
-      <!-- Floating Mobile-Only Quick PN Button (visible when proto bar is hidden or on phone) -->
-      <button class="mobile-pn-fab" id="mobilePnFab" title="Simulate Push Notification">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-        <span>Test PN</span>
-      </button>
 
       <!-- iOS Home Indicator -->
       <div class="ios-home-bar"><span></span></div>

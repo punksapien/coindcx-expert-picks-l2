@@ -8,8 +8,8 @@ const state = {
   screen: "home", // "home" | "l1" | "l2" | "tradepad"
   selectedPickId: "btc",
   l1Filter: "All", // "All" | "Crypto" | "Global"
-  l1HeaderMode: "banner", // "banner" (meeting update) | "hitrate" (old)
-  estimatorMargin: 5000, // INR for L2 quick estimator
+  estimatorMargin: 5000, // INR for collapsible estimator
+  estimatorOpen: false, // collapsed by default
   activeAnnotationId: null,
   tradePadAmount: "5000",
   pnPickId: "btc",
@@ -20,6 +20,7 @@ const state = {
 const viewport = document.getElementById("screenViewport");
 const pnOverlay = document.getElementById("pnOverlay");
 const pnCard = document.getElementById("pnCard");
+const pnDismissBtn = document.getElementById("pnDismissBtn");
 const appToast = document.getElementById("appToast");
 const aboutBackdrop = document.getElementById("aboutSheetBackdrop");
 const aboutPanel = document.getElementById("aboutSheetPanel");
@@ -37,8 +38,8 @@ const ICONS = {
   whatsapp: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`,
   doc: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`,
   share: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`,
-  verified: `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 2.1 3.2-.3.9 3.1 2.7 1.8-1 3 1 3-2.7 1.8-.9 3.1-3.2-.3L12 22l-2.4-2.1-3.2.3-.9-3.1-2.7-1.8 1-3-1-3 2.7-1.8.9-3.1 3.2.3L12 2zm-1.2 13.6l5.4-5.4-1.4-1.4-4 4-1.9-1.9-1.4 1.4 3.3 3.3z"/></svg>`,
   chevronRight: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`,
+  chevronDown: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`,
   close: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`
 };
 
@@ -46,7 +47,7 @@ function showToast(msg) {
   appToast.textContent = msg;
   appToast.classList.add("show");
   clearTimeout(state.toastTimer);
-  state.toastTimer = setTimeout(() => appToast.classList.remove("show"), 2800);
+  state.toastTimer = setTimeout(() => appToast.classList.remove("show"), 2600);
 }
 
 function formatINR(n) {
@@ -70,7 +71,7 @@ function renderBottomNav(active) {
       </button>
       <button class="bnav-item" data-nav="l1">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 10h8M8 14h5"/></svg>
-        <span class="bnav-tag">Rs 10 FEES</span>
+        <span class="bnav-tag">Rs 10</span>
         <span>Options</span>
       </button>
       <button class="bnav-item" data-toast="Portfolio view is static in this prototype">
@@ -125,7 +126,7 @@ function renderHomeScreen() {
           </div>
           <div class="home-top-icons">
             <button data-toast="Rewards is static in this prototype">${ICONS.gift}</button>
-            <button class="icon-badge-wrap" data-trigger-pn="btc" title="Simulate Expert Pick Push Notification">
+            <button class="icon-badge-wrap" data-trigger-pn="btc" title="Trigger Expert Pick Push Notification">
               ${ICONS.bell}
               <span class="icon-badge-dot">8</span>
             </button>
@@ -239,36 +240,6 @@ function renderHomeScreen() {
 function renderL1Screen() {
   const filtered = EXPERT_PICKS.filter((p) => state.l1Filter === "All" || p.market === state.l1Filter);
 
-  const topHeaderHtml = state.l1HeaderMode === "banner"
-    ? `
-      <div class="l1-banner-wrap">
-        <div class="advisory-banner" data-open-l2="btc">
-          <div>
-            <div class="advisory-banner-eyebrow"><span class="live-dot"></span> Research Desk • Live Advisory</div>
-            <h3>Thesis-backed calls with annotated charts & auto TP/SL</h3>
-            <p>Tap any pick for full L2 breakdown, catalyst & 1-tap trade execution.</p>
-          </div>
-          <span class="advisory-banner-cta">BTC Call →</span>
-        </div>
-      </div>
-    `
-    : `
-      <div class="hitrate-bar">
-        <div class="hitrate-left">
-          <div class="hitrate-ring"><span>63%</span></div>
-          <div class="hitrate-meta">
-            <div class="label">Success rate</div>
-            <div class="nums">2854 / 4502 Trades</div>
-            <div class="roi">5.57% <span>Avg ROI / Month</span></div>
-          </div>
-        </div>
-        <div class="hitrate-actions">
-          <button class="icon-square-btn" data-toast="Trade history log">${ICONS.doc}</button>
-          <button class="icon-square-btn" data-toast="More options">⋮</button>
-        </div>
-      </div>
-    `;
-
   const cardsHtml = filtered.map((p) => {
     const isLong = p.side === "Long";
     return `
@@ -321,7 +292,7 @@ function renderL1Screen() {
 
         <div class="pick-teaser">
           <span class="pick-teaser-text">💡 ${p.teaser}</span>
-          <span class="pick-teaser-link">View L2 →</span>
+          <span class="pick-teaser-link">View details →</span>
         </div>
 
         <div class="pick-card-foot">
@@ -345,7 +316,13 @@ function renderL1Screen() {
           <button class="back-btn" data-nav="home">${ICONS.back}</button>
           <h1 class="l1-title">Markets</h1>
         </div>
-        <button class="back-btn" data-trigger-pn="btc" title="Simulate Push Notification">${ICONS.search}</button>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button class="back-btn icon-badge-wrap" data-trigger-pn="btc" title="Trigger Expert Pick Push Notification">
+            ${ICONS.bell}
+            <span class="icon-badge-dot" style="top:1px;right:1px;min-width:14px;height:14px;font-size:8.5px;">1</span>
+          </button>
+          <button class="back-btn" data-toast="Search markets">${ICONS.search}</button>
+        </div>
       </header>
 
       <div class="markets-tabs">
@@ -357,7 +334,21 @@ function renderL1Screen() {
       </div>
 
       <div class="screen-scroll">
-        ${topHeaderHtml}
+        <!-- Existing CoinDCX Hit Rate UI updated to Current Month's Hit Rate (68%) -->
+        <div class="hitrate-bar">
+          <div class="hitrate-left">
+            <div class="hitrate-ring"><span>68%</span></div>
+            <div class="hitrate-meta">
+              <div class="label">Current month hit rate</div>
+              <div class="nums">48 / 71 Trades</div>
+              <div class="roi">7.42% <span>Avg ROI / Month</span></div>
+            </div>
+          </div>
+          <div class="hitrate-actions">
+            <button class="icon-square-btn" data-toast="Past trade performance">${ICONS.doc}</button>
+            <button class="icon-square-btn" data-toast="More options">⋮</button>
+          </div>
+        </div>
 
         <div class="l1-filters">
           <div class="filter-tabs">
@@ -377,7 +368,7 @@ function renderL1Screen() {
 }
 
 /* =========================================================
-   SCREEN 3: NEW L2 EXPERT PICK DETAIL PAGE (THE STAR!)
+   SCREEN 3: L2 EXPERT PICK DETAIL PAGE (CLEAN COINDCX NATIVE)
    ========================================================= */
 function renderL2Screen() {
   const p = getPickById(state.selectedPickId);
@@ -386,7 +377,7 @@ function renderL2Screen() {
     p.chartData.annotations.find((a) => a.id === state.activeAnnotationId) ||
     p.chartData.annotations[0];
 
-  // Calculate quick profit/risk estimate in INR
+  // Calculate quick profit/risk estimate in INR for collapsible estimator
   const margin = state.estimatorMargin;
   const estProfit = (margin * p.expectedProfitNum) / 100;
   const rrParts = p.rrRatio.split(":").map((s) => parseFloat(s.trim()));
@@ -400,18 +391,6 @@ function renderL2Screen() {
         <span class="callout-dot" style="background:${a.color}"></span>
         ${a.label}
       </button>
-    `
-    )
-    .join("");
-
-  const signalTiles = p.signals
-    .map(
-      (s) => `
-      <div class="signal-tile">
-        <div class="st-label">${s.label}</div>
-        <div class="st-val">${s.value}</div>
-        <div class="st-note ${s.bear ? "bear" : ""}">${s.note}</div>
-      </div>
     `
     )
     .join("");
@@ -447,68 +426,43 @@ function renderL2Screen() {
           </div>
         </div>
         <div class="l2-top-actions">
-          <button class="icon-square-btn" data-share-pick="${p.id}" title="Copy L2 Deep Link">${ICONS.share}</button>
+          <button class="icon-square-btn" data-share-pick="${p.id}" title="Share L2 Deep Link">${ICONS.share}</button>
         </div>
       </header>
 
       <div class="screen-scroll">
         <div class="l2-content">
 
-          <!-- 1. Hero Conviction & Advisor Attribution Card -->
+          <!-- 1. Existing CoinDCX Trade Levels UI + Expected Profit % + Collapsible Estimator -->
           <section class="l2-card">
-            <div class="l2-hero-top">
+            <div class="pick-card-top" style="margin-bottom:14px;">
               <div>
-                <div class="l2-status-pill">
+                <div class="l2-status-pill" style="margin-bottom:6px;">
                   <span class="pulse"></span>
                   ${p.statusLabel}
                 </div>
-                <div class="l2-urgency">
+                <div class="pick-valid">
                   Valid till <strong>${p.validTill}</strong> • ${p.urgencyLeft}
                 </div>
               </div>
-              <div class="l2-profit-hero">
-                <div class="big">${p.expectedProfit}</div>
-                <div class="sub">Expected Profit</div>
+              <div class="profit-box">
+                <div class="pct">${p.expectedProfit}</div>
+                <div class="lbl">Expected profit</div>
               </div>
             </div>
 
-            <div class="advisor-strip">
-              <div class="advisor-left">
-                <div class="advisor-avatar">${p.advisor.initials}</div>
-                <div>
-                  <div class="advisor-name">
-                    ${p.advisor.name}
-                    <span class="verified-check">${ICONS.verified}</span>
-                  </div>
-                  <div class="advisor-role">${p.advisor.role} • ${p.publishedAgo}</div>
-                </div>
+            <div class="pick-metrics">
+              <div class="pm-col">
+                <div class="pm-label">Stop loss</div>
+                <div class="pm-val">${p.stopLoss}</div>
               </div>
-              <span class="desk-badge">${p.advisor.desk}</span>
-            </div>
-          </section>
-
-          <!-- 2. Entry Range, TP & SL Ladder + Quick Estimator -->
-          <section class="l2-card">
-            <div class="l2-section-head">
-              <span class="l2-section-title">Trade Levels (Auto-Applied on Trade Pad)</span>
-              <span class="rr-pill">R:R ${p.rrRatio}</span>
-            </div>
-
-            <div class="l2-levels-grid">
-              <div class="level-box sl">
-                <div class="lbl">Stop Loss</div>
-                <div class="val">$${p.stopLoss}</div>
-                <div class="delta">${p.slDelta}</div>
+              <div class="pm-col center">
+                <div class="pm-label">Entry range</div>
+                <div class="pm-val">${p.entryRange}</div>
               </div>
-              <div class="level-box entry">
-                <div class="lbl">Entry Range</div>
-                <div class="val">${p.entryRange}</div>
-                <div class="delta">Optimal Zone</div>
-              </div>
-              <div class="level-box tp">
-                <div class="lbl">Take Profit</div>
-                <div class="val">$${p.takeProfit}</div>
-                <div class="delta">${p.tpDelta}</div>
+              <div class="pm-col right">
+                <div class="pm-label">Take profit</div>
+                <div class="pm-val">${p.takeProfit}</div>
               </div>
             </div>
 
@@ -521,33 +475,43 @@ function renderL2Screen() {
               </div>
             </div>
 
-            <!-- Interactive Confidence Estimator -->
-            <div class="estimator-box">
-              <div class="estimator-top">
-                <span class="estimator-label">Estimate Outcome (${p.leverage})</span>
-                <div class="amount-pills">
-                  ${[1000, 5000, 10000, 25000]
-                    .map(
-                      (amt) =>
-                        `<button class="amt-pill ${margin === amt ? "active" : ""}" data-set-margin="${amt}">₹${amt >= 1000 ? amt / 1000 + "K" : amt}</button>`
-                    )
-                    .join("")}
+            <div class="pick-ltp" style="margin-bottom:0;">
+              LTP <strong>${p.ltp}</strong> <span class="chg ${p.ltpUp ? "pos" : "neg"}">${p.ltpChange}</span>
+            </div>
+
+            <!-- Collapsible Outcome Estimator -->
+            <div class="estimator-accordion">
+              <button class="estimator-toggle-btn ${state.estimatorOpen ? "open" : ""}" id="toggleEstimatorBtn">
+                <span>Estimate outcome (${p.leverage})</span>
+                ${ICONS.chevronDown}
+              </button>
+              <div class="estimator-body ${state.estimatorOpen ? "open" : ""}">
+                <div class="estimator-top">
+                  <span class="estimator-label">Margin amount</span>
+                  <div class="amount-pills">
+                    ${[1000, 5000, 10000, 25000]
+                      .map(
+                        (amt) =>
+                          `<button class="amt-pill ${margin === amt ? "active" : ""}" data-set-margin="${amt}">₹${amt >= 1000 ? amt / 1000 + "K" : amt}</button>`
+                      )
+                      .join("")}
+                  </div>
                 </div>
-              </div>
-              <div class="estimator-result">
-                <div class="est-item">
-                  <span>Target Profit</span>
-                  <strong class="pos">+${formatINR(estProfit)}</strong>
-                </div>
-                <div class="est-item">
-                  <span>Max SL Risk</span>
-                  <strong class="neg">-${formatINR(estRisk)}</strong>
+                <div class="estimator-result">
+                  <div class="est-item">
+                    <span>Target Profit</span>
+                    <strong class="pos">+${formatINR(estProfit)}</strong>
+                  </div>
+                  <div class="est-item">
+                    <span>Max SL Risk</span>
+                    <strong class="neg">-${formatINR(estRisk)}</strong>
+                  </div>
                 </div>
               </div>
             </div>
           </section>
 
-          <!-- 3. Annotated Visual Chart (Easy-to-Understand Signals) -->
+          <!-- 2. Annotated Visual Chart -->
           <section class="chart-card">
             <div class="chart-card-head">
               <span class="l2-section-title">Annotated Setup Chart</span>
@@ -564,54 +528,32 @@ function renderL2Screen() {
             </div>
           </section>
 
-          <!-- 4. Thesis-Led Advisory Analysis (Why Now + Signals + Summary) -->
+          <!-- 3. Generalized Editorial Trade Analysis ("Why This Trade Now") -->
           <section class="l2-card">
             <div class="l2-section-head">
-              <span class="l2-section-title">Why This Trade Now</span>
-              <span style="font-size:11px;font-weight:700;color:var(--cdx-blue)">Advisory Brief</span>
+              <span class="l2-section-title">Why this trade now</span>
+              <span style="font-size:11px;color:var(--text-tertiary)">${p.publishedAt}</span>
             </div>
 
-            <div class="catalyst-box">
-              <div class="catalyst-eyebrow">⚡ Catalyst & Urgency</div>
-              <div class="catalyst-text">${p.catalyst}</div>
-            </div>
+            <p class="analysis-lead">${p.catalyst}</p>
 
-            <div class="signals-grid">
-              ${signalTiles}
-            </div>
-
-            <div class="l2-section-head" style="margin-top:4px;margin-bottom:8px;">
-              <span class="l2-section-title">Trade Summary & Logic</span>
-            </div>
             <ul class="thesis-list">
               ${thesisItems}
             </ul>
 
             <div class="invalidation-strip">
-              <strong>Invalidation Rule:</strong> ${p.invalidation}
+              <strong>Risk note:</strong> ${p.invalidation}
             </div>
           </section>
 
-          <!-- 5. Trust & Execution Confidence -->
-          <section class="l2-card">
-            <div class="trust-grid">
-              <div class="trust-item">
-                <strong>${p.tradersViewing}</strong>
-                <span>Traders viewing</span>
-              </div>
-              <div class="trust-item">
-                <strong>Isolated</strong>
-                <span>Margin Mode</span>
-              </div>
-              <div class="trust-item">
-                <strong>Auto TP/SL</strong>
-                <span>Pre-filled</span>
-              </div>
-            </div>
-            <p class="disclaimer-note">
-              Research powered by ${p.advisor.desk}. Futures trading carries market risk; always verify margin & stop-loss levels before confirming on the Trade Pad.
-            </p>
-          </section>
+          <!-- 4. Subtle Advisor Attribution at Bottom -->
+          <div class="advisor-byline">
+            <span>Trade by <strong>${p.advisor.name}</strong></span>
+            <span>Powered by <strong>${p.advisor.desk}</strong></span>
+          </div>
+          <p class="l2-disclaimer">
+            Futures trading involves market risk. Review your margin and stop-loss before placing an order on the Trade Pad.
+          </p>
 
         </div>
       </div>
@@ -619,8 +561,8 @@ function renderL2Screen() {
       <!-- Sticky Full-Width CTA to Trade Pad -->
       <div class="l2-sticky-cta">
         <div class="l2-cta-meta">
-          <span>Pre-filled: <strong>${p.side} ${p.leverage} • TP $${p.takeProfit} / SL $${p.stopLoss}</strong></span>
-          <span style="color:var(--cdx-green-dark);font-weight:700">${p.expectedProfit} Est.</span>
+          <span>Entry <strong>${p.entryRange}</strong></span>
+          <span style="color:var(--cdx-green-dark);font-weight:700">${p.expectedProfit} Expected profit</span>
         </div>
         <button class="l2-primary-btn ${isLong ? "long" : "short"}" data-open-tradepad="${p.id}">
           ${isLong ? `Buy / Long ${p.symbol} (${p.leverage})` : `Sell / Short ${p.symbol} (${p.leverage})`} →
@@ -664,13 +606,11 @@ function renderTradePadScreen() {
           <button class="proto-chip" data-open-l2="${p.id}" style="font-size:11px">← View L2 Brief</button>
         </div>
 
-        <!-- Auto-Applied Expert Pick Banner -->
         <div class="tp-prefill-banner ${isLong ? "" : "short"}">
-          <span>✓ Expert Pick Auto-Filled (${p.side} ${p.leverage})</span>
+          <span>Expert Pick • ${p.side} ${p.leverage}</span>
           <span>TP ${p.takeProfit} • SL ${p.stopLoss}</span>
         </div>
 
-        <!-- Mini TradingView-style Chart -->
         <div class="tp-mini-chart">
           ${renderTradePadMiniChart(p)}
         </div>
@@ -755,7 +695,7 @@ function openAboutSheet(pickId) {
       <div>
         <div class="sheet-title">About ${p.symbol} Trade</div>
         <div style="font-size:11.5px;color:var(--text-secondary);margin-top:2px">
-          ${p.side} ${p.leverage} • ${p.expectedProfit} Expected Profit • By ${p.advisor.name}
+          ${p.side} ${p.leverage} • ${p.expectedProfit} Expected profit
         </div>
       </div>
       <button class="sheet-close" id="closeAboutBtn">${ICONS.close}</button>
@@ -765,10 +705,7 @@ function openAboutSheet(pickId) {
       ${renderAnnotatedChart(p, p.chartData.annotations[0].id, true)}
     </div>
 
-    <div class="catalyst-box" style="margin-bottom:10px;">
-      <div class="catalyst-eyebrow">⚡ Key Catalyst</div>
-      <div class="catalyst-text">${p.catalyst}</div>
-    </div>
+    <p class="analysis-lead" style="margin-bottom:10px;">${p.catalyst}</p>
 
     <ul class="thesis-list" style="margin-bottom:14px;">
       ${p.thesisBullets
@@ -787,7 +724,7 @@ function openAboutSheet(pickId) {
     </div>
 
     <div class="marketwind-footer">
-      <span>Expert Picks by</span>
+      <span>Trade by ${p.advisor.name} •</span>
       <strong>${p.advisor.desk}</strong>
     </div>
   `;
@@ -811,7 +748,7 @@ function openOrderConfirmSheet() {
       <div style="width:52px;height:52px;border-radius:50%;background:var(--cdx-green-soft);color:var(--cdx-green-dark);display:inline-flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;margin-bottom:10px;">✓</div>
       <div class="sheet-title" style="margin-bottom:4px;">Expert Pick Order Placed!</div>
       <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;">
-        ${p.symbol} ${p.side} ${p.leverage} executed with automated TP & SL protection.
+        ${p.symbol} ${p.side} ${p.leverage} placed with your TP & SL levels.
       </p>
       <div style="background:var(--bg-subtle);border:1px solid var(--border-light);border-radius:12px;padding:12px;text-align:left;font-size:12px;display:flex;flex-direction:column;gap:6px;margin-bottom:16px;">
         <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-secondary)">Margin</span><strong>${formatINR(amt)} (${p.leverage})</strong></div>
@@ -832,6 +769,11 @@ function closeOrderSheet() {
 /* =========================================================
    PUSH NOTIFICATION → DEEP LINK → L2 FLOW
    ========================================================= */
+function dismissPushNotification() {
+  pnOverlay.classList.remove("show");
+  clearTimeout(state.pnTimer);
+}
+
 function triggerPushNotification(pickId = "btc") {
   const p = getPickById(pickId);
   state.pnPickId = p.id;
@@ -840,22 +782,27 @@ function triggerPushNotification(pickId = "btc") {
   document.getElementById("pnBody").textContent = p.pn.body;
 
   pnOverlay.classList.remove("show");
-  void pnOverlay.offsetWidth; // restart transition
+  void pnOverlay.offsetWidth;
   pnOverlay.classList.add("show");
 
   clearTimeout(state.pnTimer);
   state.pnTimer = setTimeout(() => {
     pnOverlay.classList.remove("show");
-  }, 9000);
+  }, 7500);
 }
 
+pnDismissBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  dismissPushNotification();
+});
+
 pnCard.addEventListener("click", () => {
-  pnOverlay.classList.remove("show");
-  clearTimeout(state.pnTimer);
+  dismissPushNotification();
   closeAboutSheet();
   closeOrderSheet();
   state.selectedPickId = state.pnPickId;
   state.activeAnnotationId = null;
+  state.estimatorOpen = false;
   navigate("l2");
   showToast(`Deep Link Opened → coindcx://expert-picks/${state.pnPickId}`);
 });
@@ -863,19 +810,11 @@ pnCard.addEventListener("click", () => {
 /* =========================================================
    RENDER & EVENT DELEGATION
    ========================================================= */
-function syncProtoControls() {
-  document.querySelectorAll(".proto-chip[data-nav]").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.nav === state.screen);
-  });
-  document.querySelectorAll("#headerModeToggle button").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.headerMode === state.l1HeaderMode);
-  });
-}
-
 function navigate(screen, pickId = null) {
   if (pickId) {
     state.selectedPickId = pickId;
     state.activeAnnotationId = null;
+    state.estimatorOpen = false;
   }
   state.screen = screen;
   render();
@@ -886,10 +825,8 @@ function render() {
   else if (state.screen === "l1") viewport.innerHTML = renderL1Screen();
   else if (state.screen === "l2") viewport.innerHTML = renderL2Screen();
   else if (state.screen === "tradepad") viewport.innerHTML = renderTradePadScreen();
-  syncProtoControls();
 }
 
-// Delegated interactions inside phone viewport
 viewport.addEventListener("click", (e) => {
   const shareBtn = e.target.closest("[data-share-pick]");
   if (shareBtn) {
@@ -917,6 +854,12 @@ viewport.addEventListener("click", (e) => {
   if (pnBtn) {
     e.stopPropagation();
     triggerPushNotification(pnBtn.dataset.triggerPn);
+    return;
+  }
+
+  if (e.target.closest("#toggleEstimatorBtn")) {
+    state.estimatorOpen = !state.estimatorOpen;
+    render();
     return;
   }
 
@@ -991,38 +934,6 @@ orderBackdrop.addEventListener("click", (e) => {
     closeOrderSheet();
     navigate("l1");
   }
-});
-
-// Desktop Prototype Controls & Mobile FAB
-document.getElementById("protoControls").addEventListener("click", (e) => {
-  const pnBtn = e.target.closest("[data-trigger-pn]");
-  if (pnBtn) {
-    triggerPushNotification(pnBtn.dataset.triggerPn);
-    return;
-  }
-  const navBtn = e.target.closest("[data-nav]");
-  if (navBtn) {
-    closeAboutSheet();
-    closeOrderSheet();
-    navigate(navBtn.dataset.nav, navBtn.dataset.id || null);
-    return;
-  }
-  const modeBtn = e.target.closest("[data-header-mode]");
-  if (modeBtn) {
-    state.l1HeaderMode = modeBtn.dataset.headerMode;
-    if (state.screen !== "l1") navigate("l1");
-    else render();
-  }
-});
-
-document.getElementById("toggleProtoBtn").addEventListener("click", (e) => {
-  const body = document.getElementById("protoBody");
-  const isHidden = body.classList.toggle("hidden");
-  e.target.textContent = isHidden ? "Show" : "Hide";
-});
-
-document.getElementById("mobilePnFab").addEventListener("click", () => {
-  triggerPushNotification("btc");
 });
 
 // Support URL deep-linking (e.g. ?pick=btc or ?screen=l2&pick=nvda)

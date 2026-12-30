@@ -37,11 +37,8 @@ export const EXPERT_PICKS = [
     iconBg: "#f7931a",
     iconText: "₿",
     advisor: {
-      name: "Vikram Mehta, CMT",
-      initials: "VM",
-      role: "Senior Derivatives Strategist",
-      desk: "MARKET WIND",
-      verified: true
+      name: "Rajneesh",
+      desk: "MARKET WIND"
     },
     pn: {
       headline: "🚀 BTC Long 15x • +24% Est. Profit",
@@ -145,11 +142,8 @@ export const EXPERT_PICKS = [
     iconBg: "#76b900",
     iconText: "N",
     advisor: {
-      name: "Ananya Rao",
-      initials: "AR",
-      role: "Global Equities & Tech Analyst",
-      desk: "MARKET WIND",
-      verified: true
+      name: "Rajneesh",
+      desk: "MARKET WIND"
     },
     pn: {
       headline: "📈 NVDA Long 10x • +21% Est. Profit",
@@ -253,11 +247,8 @@ export const EXPERT_PICKS = [
     iconBg: "#007db8",
     iconText: "D",
     advisor: {
-      name: "Rohan Kulkarni",
-      initials: "RK",
-      role: "Derivatives & Mean-Reversion Desk",
-      desk: "MARKET WIND",
-      verified: true
+      name: "Rohan",
+      desk: "MARKET WIND"
     },
     pn: {
       headline: "🔻 DELL Short 8x • +30% Est. Profit",
@@ -361,11 +352,8 @@ export const EXPERT_PICKS = [
     iconBg: "#d49b1a",
     iconText: "Au",
     advisor: {
-      name: "Vikram Mehta, CMT",
-      initials: "VM",
-      role: "Macro & Commodities Desk",
-      desk: "MARKET WIND",
-      verified: true
+      name: "Rajneesh",
+      desk: "MARKET WIND"
     },
     pn: {
       headline: "🥇 XAU Short 11x • +12% Est. Profit",
@@ -460,11 +448,8 @@ export const EXPERT_PICKS = [
     iconBg: "#111827",
     iconText: "OIL",
     advisor: {
-      name: "Vikram Mehta, CMT",
-      initials: "VM",
-      role: "Macro & Commodities Desk",
-      desk: "MARKET WIND",
-      verified: true
+      name: "Rajneesh",
+      desk: "MARKET WIND"
     },
     pn: {
       headline: "🛢️ CL Long 10x • +35% Est. Profit",
@@ -559,11 +544,8 @@ export const EXPERT_PICKS = [
     iconBg: "#1d4ed8",
     iconText: "US",
     advisor: {
-      name: "Ananya Rao",
-      initials: "AR",
-      role: "Global Equities & Indices Analyst",
-      desk: "MARKET WIND",
-      verified: true
+      name: "Ananya",
+      desk: "MARKET WIND"
     },
     pn: {
       headline: "📉 NSDQ100 Short 13x • +12% Est. Profit",
